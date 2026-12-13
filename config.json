@@ -20,7 +20,9 @@
     "solana": [],
     "ethereum": []
   },
-  "b3_incluir": [],
+  "b3_incluir": [
+    "FLRY3"
+  ],
   "excluir": [
     "PUMP"
   ]
