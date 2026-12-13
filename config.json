@@ -11,12 +11,17 @@
       {
         "simbolo": "AVAX",
         "coingecko": "avalanche-2"
+      },
+      {
+        "simbolo": "ZEC",
+        "coingecko": "zcash"
       }
-    ]
+    ],
+    "solana": [],
+    "ethereum": []
   },
   "b3_incluir": [],
   "excluir": [
-    "ZEC",
     "PUMP"
   ]
 }
