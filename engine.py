@@ -496,6 +496,35 @@ def frames_crypto(sym):
     H1 = add_ind(binance_klines(sym, "1h", 300))
     return {"W": W, "D": D, "H4": H4, "H1": H1}
 
+def coingecko_frames(cg_id):
+    """Para tokens sem par na Binance: candles montados a partir dos precos da CoinGecko.
+    Ultimos 90 dias com dados horarios (maxima/minima reais da serie horaria);
+    antes disso, apenas o fechamento diario."""
+    base = f"https://api.coingecko.com/api/v3/coins/{urllib.parse.quote(cg_id)}/market_chart?vs_currency=usd&days="
+    def to_df(j):
+        p = pd.DataFrame(j["prices"], columns=["t", "c"]); v = pd.DataFrame(j["total_volumes"], columns=["t", "fv"])
+        df = p.merge(v, on="t", how="left"); df["t"] = pd.to_datetime(df["t"], unit="ms", utc=True)
+        return df.set_index("t")
+    daily = to_df(get_json(base + "365&interval=daily", pause=8)); time.sleep(6)
+    hourly = to_df(get_json(base + "90", pause=8)); time.sleep(6)
+    h = hourly.copy(); h["o"] = h["h"] = h["l"] = h["c"]; h["fv"] = h["fv"].diff().clip(lower=0).fillna(0) / 24
+    h["v"] = h["fv"] / h["c"]
+    H1 = h[["o", "h", "l", "c", "v", "fv"]]
+    agg = {"o": "first", "h": "max", "l": "min", "c": "last", "v": "sum", "fv": "sum"}
+    recent = H1.resample("1D").agg(agg).dropna(subset=["c"])
+    old = daily[daily.index < recent.index[0]].copy()
+    old["o"] = old["h"] = old["l"] = old["c"]; old["v"] = old["fv"] / old["c"]
+    recent["fv"] = recent["fv"]; recent["v"] = recent["fv"] / recent["c"]
+    D = pd.concat([old[["o", "h", "l", "c", "v", "fv"]], recent])
+    D["fv"] = daily["fv"].reindex(D.index, method="nearest").values  # volume 24h diario da CoinGecko
+    D["v"] = D["fv"] / D["c"]
+    return {"W": add_ind(resample(D, "W-MON")), "D": add_ind(D), "H4": add_ind(H1.resample("4h").agg(agg).dropna(subset=["c"])),
+            "H1": add_ind(H1)}
+
+def load_config():
+    cfg = load_json(os.path.join(ROOT, "config.json"), {})
+    return cfg.get("incluir", {}), {x.upper() for x in cfg.get("excluir", [])}
+
 def frames_b3(tk):
     d, meta = yahoo_chart(tk + ".SA", "5y", "1d")
     h, _ = yahoo_chart(tk + ".SA", "60d", "60m")
@@ -542,14 +571,23 @@ def select_alts(binance_set):
         memes = set()
     eco_ids = {c["id"] for g in ("solana", "sui", "ethereum") for c in raw[g]}
     eth_ids = {c["id"] for c in raw["ethereum"]}
-    chosen, used, report = {}, set(), {}
+    incluir, excluir = load_config()
+    forced_ids = [x["coingecko"] for lst in incluir.values() for x in lst]
+    forced = {}
+    if forced_ids:
+        try:
+            forced = {c["id"]: c for c in coingecko_markets(ids=",".join(forced_ids))}
+        except Exception:
+            forced = {}
+        time.sleep(7)
+    chosen, used, report = {}, set(forced), {}
     min_mc = {"solana": 150e6, "sui": 25e6, "ethereum": 300e6, "outros": 500e6}
     for g in ("solana", "sui", "ethereum", "outros"):
         cands, rejected = [], 0
         for c in raw[g]:
             s = (c.get("symbol") or "").lower()
             name = (c.get("name") or "").lower()
-            if c["id"] in used or s in STABLE or s in MAJORS or any(w in name for w in BAD_WORDS):
+            if c["id"] in used or s in STABLE or s in MAJORS or any(w in name for w in BAD_WORDS) or s.upper() in excluir:
                 continue
             if g == "outros" and c["id"] in eco_ids:
                 continue
@@ -566,7 +604,21 @@ def select_alts(binance_set):
             q = math.log10(mc) * 2 + min(vol / mc, 0.5) * 10 + max(min(rs30, 60), -60) / 20 + ((mc / fdv) if fdv else 0.5) * 2
             cands.append((q, c, pair))
         cands.sort(key=lambda z: -z[0])
-        chosen[g] = [(c, pair) for q, c, pair in cands[:3]]
+        fixed = []
+        for x in incluir.get(g, []):
+            c = forced.get(x["coingecko"])
+            if not c:
+                continue
+            pair = x["simbolo"].upper() + "USDT"
+            mc, fdv, vol = c.get("market_cap") or 0, c.get("fully_diluted_valuation") or 0, c.get("total_volume") or 0
+            falhas = []
+            if mc < min_mc[g]: falhas.append(f"capitalização US$ {mc/1e6:,.0f} mi abaixo do mínimo do grupo")
+            if mc and vol < 0.02 * mc: falhas.append("volume diário abaixo de 2% da capitalização")
+            if fdv and mc / fdv < 0.3: falhas.append(f"só {mc/fdv*100:.0f}% da oferta em circulação")
+            if pair not in binance_set: falhas.append("sem par spot na Binance (dados pela CoinGecko)")
+            c = dict(c); c["_manual"] = falhas
+            fixed.append((c, pair if pair in binance_set else None))
+        chosen[g] = (fixed + [(c, pair) for q, c, pair in cands])[:max(3, len(fixed))]
         used |= {c["id"] for c, _ in chosen[g]}
         report[g] = {"avaliados": len(raw[g]), "reprovados_filtros": rejected}
     return chosen, report
@@ -758,11 +810,14 @@ def main():
         errors.append(f"cg majors: {e}"); majors_cg = {}
     time.sleep(6)
 
-    def crypto_signal(a, frames, group, cg=None):
+    def crypto_signal(a, frames, group, cg=None, binance=True):
         H1 = frames["H1"]
-        last = H1.index[-1].to_pydatetime()
-        meta = {"fonte": "Binance spot (par USDT)", "atraso": "tempo real (candle 1h em formação)", "horario": iso(datetime.now(timezone.utc)),
-                "moeda": "USDT"}
+        if binance:
+            meta = {"fonte": "Binance spot (par USDT)", "atraso": "tempo real (candle 1h em formação)", "horario": iso(datetime.now(timezone.utc)),
+                    "moeda": "USDT"}
+        else:
+            meta = {"fonte": "CoinGecko (preço agregado em US$; candles aproximados a partir de dados horários)",
+                    "atraso": "até ~5 min de atraso", "horario": iso(H1.index[-1].to_pydatetime()), "moeda": "USD"}
         fx = usdt_brl or 0
         s = analyze(a, "CRIPTO", frames, meta, modes["CRIPTO"], held, fx=fx, fund=fund_crypto(cg) if cg else None)
         s["grupo"] = group
@@ -784,7 +839,15 @@ def main():
             for c, pair in lst:
                 a = c["symbol"].upper()
                 try:
-                    signals.append(crypto_signal(a, frames_crypto(pair), g, c))
+                    if pair:
+                        fr = frames_crypto(pair)
+                    else:
+                        fr = coingecko_frames(c["id"])
+                    sg = crypto_signal(a, fr, g, c, binance=bool(pair))
+                    if c.get("_manual") is not None:
+                        sg["manual"] = True
+                        sg["riscos"] = [f"Incluído por você; não passou no filtro: {f}" for f in c["_manual"]] + sg.get("riscos", [])
+                    signals.append(sg)
                 except Exception as e:
                     errors.append(f"{a}: {e}")
     except Exception as e:
@@ -817,6 +880,9 @@ def main():
             try:
                 if s["mercado"] == "B3":
                     d, _ = yahoo_chart(s["ativo"] + ".SA", "10y", "1d"); D = add_ind(d)
+                elif s["fonte"].startswith("CoinGecko"):
+                    s["probabilidade"] = "PROBABILIDADE NÃO VALIDADA ESTATISTICAMENTE (sem candles completos de corretora para backtest)."
+                    continue
                 else:
                     D = add_ind(binance_klines(s["ativo"] + "USDT", "1d", 1000))
                 v = validate(D, COST[s["mercado"]])

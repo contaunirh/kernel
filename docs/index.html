@@ -178,7 +178,7 @@ function ibov(){
   </tbody></table></div><p class="note">Toque numa linha para ver o sinal completo.</p>`;
   if(i)line($('#cIb2'),i.spark,{axis:true,fmt:v=>nf(v,0),t:i.spark_t,lines:[{v:i.mm50,c:'var(--wt)',t:'MM50'},{v:i.mm200,c:'var(--ac)',t:'MM200'}]});
 }
-function cryptoCard(s){return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b style="font-size:18px">${esc(s.ativo)}</b> <span class="note">${esc(s.nome||'')}</span></div>${dirTag(s.direcao)}</div>
+function cryptoCard(s){return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b style="font-size:18px">${esc(s.ativo)}</b> <span class="note">${esc(s.nome||'')}</span>${s.manual?' <span class="tag">incluído por você</span>':''}</div>${dirTag(s.direcao)}</div>
   <div class="big num">${px(s.cotacao)} <span style="font-size:14px">USDT</span></div><div class="note num">${brl(s.cotacao_brl)} · 24h ${pct(s.var_dia)} · 7d ${pct(s.var_7d)} · 30d ${pct(s.var_30d)}</div>
   <svg class="spark" data-s="${esc(s.ativo)}" style="height:70px;margin:8px 0"></svg>
   <div class="note">${esc(s.tendencia||'')}</div><div style="margin-top:8px" class="row" ><span class="k">Pontuação</span><div class="bar"><i style="width:${s.pontuacao||0}%"></i></div><span class="num">${s.pontuacao??'—'}</span><span class="note">${esc(s.classe||'')}</span></div>
@@ -193,7 +193,7 @@ function cripto(){
 }
 function eco(){
   const G=[['solana','Ecossistema Solana'],['sui','Ecossistema Sui'],['ethereum','Ecossistema Ethereum'],['outros','Outros ecossistemas']],r=D.selecao_alts||{};
-  $('#v-ecossistemas').innerHTML=`<h1>Seleção dinâmica de altcoins</h1><p style="max-width:75ch">Recalculada a cada ciclo a partir das categorias da CoinGecko. Filtros: capitalização mínima, volume diário de pelo menos 2% da capitalização, pelo menos 30% da oferta em circulação, listagem spot na Binance, sem stablecoins, tokens embrulhados ou memecoins. Tokens multichain nascidos no Ethereum não contam como nativos de Solana ou Sui.</p>
+  $('#v-ecossistemas').innerHTML=`<h1>Seleção dinâmica de altcoins</h1><p style="max-width:75ch">Recalculada a cada ciclo a partir das categorias da CoinGecko. Filtros: capitalização mínima, volume diário de pelo menos 2% da capitalização, pelo menos 30% da oferta em circulação, listagem spot na Binance, sem stablecoins, tokens embrulhados ou memecoins. Tokens multichain nascidos no Ethereum não contam como nativos de Solana ou Sui. Tokens fixos e excluídos por você ficam no arquivo config.json do repositório.</p>
   ${G.map(([k,t])=>{const l=D.sinais.filter(s=>s.grupo===k);return `<h2>${t} <span class="note">${r[k]?r[k].avaliados+' avaliados, '+r[k].reprovados_filtros+' reprovados nos filtros':''}</span></h2>${l.length?`<div class="grid g3">${l.map(cryptoCard).join('')}</div>`:'<div class="card note">Nenhum projeto passou nos filtros neste ciclo.</div>'}`}).join('')}`;
 }
 function sinais(){

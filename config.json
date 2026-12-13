@@ -1,0 +1,8 @@
+{
+  "_ajuda": "Edite este arquivo para escolher criptomoedas. 'incluir' mantém o token sempre monitorado no grupo indicado (solana, sui, ethereum ou outros). 'excluir' tira o token da seleção automática. O campo coingecko é o identificador do token no site coingecko.com (aparece no endereço da página do token).",
+  "incluir": {
+    "sui": [{"simbolo": "DEEP", "coingecko": "deep"}],
+    "outros": [{"simbolo": "AVAX", "coingecko": "avalanche-2"}]
+  },
+  "excluir": ["ZEC", "PUMP"]
+}
