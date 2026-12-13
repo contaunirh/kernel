@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INVEST AI PRO</title>
+<meta name="claude:search" content="Painel INVEST AI PRO: terminal financeiro escuro com IBOVESPA, ações da B3, Bitcoin, Ethereum, Solana e altcoins dos ecossistemas Solana, Sui e Ethereum. Mostra regime de mercado, sinais de swing trade com pontuação de 0 a 100, stop e alvos, carteira simulada de R$ 5.000, histórico e relatórios. Semelhante a um terminal Bloomberg pessoal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0f14;--pn:#121821;--pn2:#18202b;--ln:#243041;--ink:#e7ecf2;--mut:#8d99a8;--ac:#4cc3d9;--up:#2ec27e;--dn:#f0605a;--wt:#a9b4c2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.num,td.n,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--ac)}
+header{position:sticky;top:0;z-index:5;background:#0b0f14f2;border-bottom:1px solid var(--ln);backdrop-filter:blur(6px)}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px max(16px,3vw)}
+.brand{font-weight:700;font-size:20px;letter-spacing:.01em}
+.brand span{color:var(--ac)}
+.sub{color:var(--mut);font-size:13px}
+.upd{margin-left:auto;text-align:right;font-size:13px;color:var(--mut)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(16px,3vw)}
+nav a{flex:none;padding:10px 12px;min-height:44px;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent;font-weight:500;font-size:15px}
+nav a.on{color:var(--ink);border-color:var(--ac)}
+nav a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{padding:20px max(16px,3vw) 60px;max-width:1320px;margin:0 auto}
+section{display:none}section.on{display:block}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:4px 0 14px;font-weight:700}
+h2{font-size:20px;margin:28px 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px}
+.k{color:var(--mut);font-size:13px}
+.big{font-size:28px;font-weight:600}
+.up{color:var(--up)}.dn{color:var(--dn)}.wt{color:var(--wt)}
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:13px;font-weight:600;background:var(--pn2);border:1px solid var(--ln)}
+.tag.COMPRA{background:#123524;border-color:#1f6b45;color:#7ff0b4}
+.tag.VENDA{background:#3a1616;border-color:#7d2b28;color:#ffb0ab}
+.tag.AGUARDAR{color:var(--wt)}
+.tag.DEF{background:#3a1616;border-color:#7d2b28;color:#ffb0ab}
+.tag.SEL{background:#1d2836;border-color:#33506e;color:#9fd0ff}
+.tag.AGR{background:#123524;border-color:#1f6b45;color:#7ff0b4}
+.verd{border-radius:12px;padding:18px 20px;background:var(--pn2);border:1px solid var(--ln);font-weight:600;font-size:clamp(17px,2vw,21px);line-height:1.35}
+.verd.ok{border-color:#1f6b45;background:#0f2a1d}
+.hero>.card:first-child{display:flex;flex-direction:column}.hero .chart{flex:1;min-height:260px}.hero{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+svg{display:block;width:100%}
+.chart{height:260px}
+.spark{height:56px}
+.bar{height:8px;background:var(--pn2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr) 42px 92px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.row:last-child{border:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mut);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #1b2431;vertical-align:top}
+td.n,th.n{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--pn2)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+select,button{font:inherit;font-size:16px;min-height:44px;background:var(--pn2);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}
+details.sig{background:var(--pn);border:1px solid var(--ln);border-radius:10px;margin-bottom:10px}
+details.sig summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;min-height:44px}
+details.sig summary::-webkit-details-marker{display:none}
+.fmt{display:grid;grid-template-columns:minmax(150px,max-content) minmax(0,1fr);gap:4px 16px;padding:4px 16px 16px;font-size:15px}
+.fmt dt{color:var(--mut)}.fmt dd{margin:0}
+.note{color:var(--mut);font-size:13px}
+.md h2{font-size:18px;margin:18px 0 8px}.md h3{font-size:16px;margin:14px 0 6px}.md p,.md li{max-width:75ch}
+.pill{display:inline-block;font-size:13px;color:var(--mut);margin-right:10px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.row{grid-template-columns:70px minmax(0,1fr) 36px 84px;font-size:14px}.fmt{grid-template-columns:1fr}.fmt dt{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><div class="brand">INVEST AI <span>PRO</span> 2.0</div><div class="sub">Kernel In Panic · inteligência, disciplina e gestão de risco</div></div>
+    <div class="upd" id="upd">Carregando dados…</div>
+  </div>
+  <nav id="nav">
+    <a href="#painel">Dashboard</a><a href="#ibov">IBOVESPA</a><a href="#cripto">BTC · ETH · SOL</a><a href="#ecossistemas">Ecossistemas</a><a href="#sinais">Sinais</a><a href="#carteira">Carteira</a><a href="#historico">Histórico</a><a href="#relatorios">Relatórios IA</a>
+  </nav>
+</header>
+<main>
+  <section id="v-painel"><div class="empty">Carregando o último ciclo de análise…</div></section>
+  <section id="v-ibov"></section>
+  <section id="v-cripto"></section>
+  <section id="v-ecossistemas"></section>
+  <section id="v-sinais"></section>
+  <section id="v-carteira"></section>
+  <section id="v-historico"></section>
+  <section id="v-relatorios"></section>
+  <p class="note" style="margin-top:40px">Ferramenta de análise e simulação. Não é recomendação de investimento. Pontuação não é probabilidade; resultados passados não garantem resultados futuros. Nenhuma ordem real é executada.</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const px=v=>{if(v==null)return '—';const a=Math.abs(v);return nf(v,a>=10?2:a>=0.1?4:6)};
+const brl=v=>v==null?'—':'R$ '+nf(v,2);
+const pct=v=>v==null?'—':`<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${nf(v,2)}%</span>`;
+const dt=s=>{if(!s)return '—';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+const modeTag=m=>{const c=/DEF/.test(m)?'DEF':/AGR/.test(m)?'AGR':'SEL';return `<span class="tag ${c}">${esc(m)}</span>`};
+const dirTag=d=>`<span class="tag ${esc(d)}">${esc(d)}</span>`;
+let D=null,R=[],charts=[];
+
+function line(svg,vals,opt={}){
+  const draw=()=>{const w=svg.clientWidth||600,h=svg.clientHeight||200;const v=vals.filter(x=>x!=null);if(v.length<2){svg.innerHTML='';return}
+    const pad=opt.axis?{l:8,r:64,t:10,b:22}:{l:2,r:2,t:4,b:4};const mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;
+    const X=i=>pad.l+i*(w-pad.l-pad.r)/(vals.length-1),Y=y=>pad.t+(1-(y-mn)/sp)*(h-pad.t-pad.b);
+    const up=vals[vals.length-1]>=vals[0];const col=up?'var(--up)':'var(--dn)';
+    let p='';vals.forEach((y,i)=>{if(y!=null)p+=(p?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1)});
+    let g=`<path d="${p} L${X(vals.length-1)},${h-pad.b} L${X(0)},${h-pad.b}Z" fill="${col}" opacity=".08"/><path d="${p}" fill="none" stroke="${col}" stroke-width="${opt.axis?2:1.5}"/>`;
+    if(opt.axis){[mx,(mx+mn)/2,mn].forEach(t=>{g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--ln)" stroke-dasharray="3 4"/><text x="${w-pad.r+6}" y="${Y(t)+4}" fill="var(--mut)" font-size="12" font-family="IBM Plex Mono">${esc(opt.fmt?opt.fmt(t):px(t))}</text>`});
+      (opt.lines||[]).forEach(L=>{if(L.v==null||L.v<mn||L.v>mx)return;g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(L.v)}" y2="${Y(L.v)}" stroke="${L.c}" stroke-width="1"/><text x="${pad.l+4}" y="${Y(L.v)-4}" fill="${L.c}" font-size="12">${esc(L.t)}</text>`});
+      if(opt.t){g+=`<text x="${pad.l}" y="${h-4}" fill="var(--mut)" font-size="12">${esc(opt.t[0])}</text><text x="${w-pad.r}" y="${h-4}" fill="var(--mut)" font-size="12" text-anchor="end">${esc(opt.t[1])}</text>`}}
+    svg.innerHTML=g};
+  draw();const ro=new ResizeObserver(draw);ro.observe(svg);charts.push(ro);
+}
+const sparks=()=>document.querySelectorAll('svg[data-s]').forEach(s=>{const a=D.sinais.find(x=>x.ativo===s.dataset.s);if(a&&a.spark)line(s,a.spark)});
+
+function sigFmt(s){
+  const f=[['ATIVO',esc(s.ativo)+(s.nome?' · '+esc(s.nome):'')],['MERCADO',s.mercado==='B3'?'B3 · '+esc(s.setor||''):'Cripto · '+esc(s.grupo||'')],['COTAÇÃO',`<span class="num">${px(s.cotacao)} ${esc(s.moeda)}</span>${s.moeda!=='BRL'?` · <span class="num">${brl(s.cotacao_brl)}</span>`:''} · ${pct(s.var_dia)}`],
+  ['FONTE',esc(s.fonte)+' · '+esc(s.atraso)],['HORÁRIO DA COTAÇÃO',dt(s.horario_cotacao)],['DIREÇÃO',dirTag(s.direcao)],['REGIME DE MERCADO',modeTag(D.modos[s.mercado]?.modo||'—')],
+  ['PONTUAÇÃO',s.pontuacao==null?'—':`<b class="num">${s.pontuacao}/100</b> · ${esc(s.classe)}<div class="note">${Object.entries(s.pontos||{}).map(([k,v])=>esc(k)+' '+nf(v,0)).join(' · ')}</div>`],
+  ['TENDÊNCIA',esc(s.tendencia)],['ENTRADA',`<span class="num">${px(s.entrada)}</span>${s.entrada_obs?'<div class="note">'+esc(s.entrada_obs)+'</div>':''}`],['STOP',`<span class="num dn">${px(s.stop)}</span>`],
+  ['ALVO 1',`<span class="num up">${px(s.alvo1)}</span>`],['ALVO 2',`<span class="num up">${px(s.alvo2)}</span>`],['ALVO 3',`<span class="num up">${px(s.alvo3)}</span>`],['RISCO/RETORNO',esc(s.rr)],
+  ['RISCO FINANCEIRO EM REAIS',`<span class="num">${brl(s.risco_brl)}</span> (${nf(s.risco_pct)}% do capital)`],['TAMANHO DA POSIÇÃO',esc(s.tamanho)],['CONFIANÇA QUALITATIVA',esc(s.confianca)],
+  ['PROBABILIDADE ESTATÍSTICA',esc(s.probabilidade)+(s.backtest?btTxt(s.backtest):'')],['JUSTIFICATIVA',esc(s.justificativa)+'<div class="note">'+esc(s.fundamentos)+'</div>'],
+  ['RISCOS',(s.riscos||[]).length?'<ul style="margin:0;padding-left:18px">'+s.riscos.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'Nenhum risco extraordinário identificado pelos dados.'],
+  ['CONDIÇÃO DE INVALIDAÇÃO',esc(s.invalidacao)],['AÇÃO RECOMENDADA','<b>'+esc(s.acao)+'</b>'],
+  ['INDICADORES',s.indicadores?`<span class="mono" style="font-size:13px">EMA9 ${px(s.indicadores.ema9)} · EMA21 ${px(s.indicadores.ema21)} · MM50 ${px(s.indicadores.mm50)} · MM200 ${px(s.indicadores.mm200)} · RSI ${nf(s.indicadores.rsi,1)} (4h ${nf(s.indicadores.rsi_4h,1)}) · MACD hist ${px(s.indicadores.macd_hist)} · Bollinger ${px(s.indicadores.bb_inf)}–${px(s.indicadores.bb_sup)} · VWAP20 ${px(s.indicadores.vwap20)} · ATR ${nf(s.indicadores.atr_pct)}%</span>`:'—'],
+  ['SUPORTES / RESISTÊNCIAS',`<span class="num">${(s.suportes||[]).map(px).join(' · ')||'—'}</span> / <span class="num">${(s.resistencias||[]).map(px).join(' · ')||'—'}</span>`],
+  ['FIBONACCI (120 per.)',s.fibonacci?`<span class="mono" style="font-size:13px">${Object.entries(s.fibonacci).map(([k,v])=>esc(k)+': '+px(v)).join(' · ')}</span>`:'—'],
+  ['LIQUIDEZ MÉDIA 20 DIAS',brl(s.liquidez_brl_dia)]];
+  return `<dl class="fmt">${f.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+}
+function btTxt(b){const o=b.out_sample||{},t=b.total||{};return `<div class="note">Backtest (${esc(b.regra)}) Total: ${t.n||0} operações, acerto ${nf(t.acerto,1)}%, expectativa ${nf(t.expect_R,2)}R, profit factor ${nf(t.pf)}, drawdown ${nf(t.dd_max_R)}R. Fora da amostra: ${o.n||0} operações, acerto ${nf(o.acerto,1)}%, expectativa ${nf(o.expect_R,2)}R. Volatilidade alta: ${b.regime?.vol_alta?.n||0} op., ${nf(b.regime?.vol_alta?.acerto,1)}%; baixa: ${b.regime?.vol_baixa?.n||0} op., ${nf(b.regime?.vol_baixa?.acerto,1)}%.</div>`}
+const sigCard=s=>`<details class="sig" id="s-${esc(s.ativo)}"><summary><div><b>${esc(s.ativo)}</b> <span class="note">${esc(s.mercado==='B3'?s.setor:(s.nome||s.grupo))}</span><div class="note num">${px(s.cotacao)} ${esc(s.moeda)} · ${pct(s.var_dia)} · ${s.pontuacao??'—'}/100</div></div><div>${dirTag(s.direcao)}</div></summary>${sigFmt(s)}</details>`;
+
+function rankRows(list){return list.map(s=>`<div class="row"><b>${esc(s.ativo)}</b><div class="bar" title="${s.pontuacao}/100"><i style="width:${s.pontuacao}%;background:${s.pontuacao>=70?'var(--up)':s.pontuacao>=50?'var(--ac)':'var(--mut)'}"></i></div><span class="num">${s.pontuacao}</span>${dirTag(s.direcao)}</div>`).join('')}
+
+function painel(){
+  const m=D.modos,i=D.ibov,top=D.sinais.filter(s=>s.pontuacao!=null).sort((a,b)=>b.pontuacao-a.pontuacao);
+  const compra=D.sinais.filter(s=>s.direcao==='COMPRA');
+  const macro=Object.entries(D.macro).map(([k,v])=>`<div class="card"><div class="k">${esc(k)}</div><div class="big num">${v.valor==null?'—':nf(v.valor,k.includes('S&P')||k.includes('tri')?(k.includes('tri')?3:0):2)}</div><div class="note">${v.var_dia!=null?pct(v.var_dia)+' dia · ':''}${esc(v.fonte)}${v.obs?' · '+esc(v.obs):''}</div></div>`).join('');
+  $('#v-painel').innerHTML=`
+  <h1>${compra.length?compra.length+' oportunidade(s) aguardando sua autorização':'Mercado em postura '+(m.B3?.modo===m.CRIPTO?.modo?m.B3.modo.toLowerCase():'mista')+': nenhuma entrada com vantagem'}</h1>
+  <div class="verd ${compra.length?'ok':''}">${compra.length?compra.map(s=>esc(s.ativo)+' ('+s.pontuacao+'/100)').join(', ')+'. Revise na aba Sinais antes de qualquer ordem.':esc(D.veredito)}</div>
+  <div class="hero" style="margin-top:14px">
+    <div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><div><div class="k">IBOVESPA · ${esc(i?.fonte||'')} · ${esc(i?.atraso||'')}</div><div class="big num">${i?nf(i.cotacao,0):'—'} <span style="font-size:18px">${i?pct(i.var_dia):''}</span></div></div><div class="note" style="text-align:right">MM50 <span class="num">${i?nf(i.mm50,0):'—'}</span> · MM200 <span class="num">${i?nf(i.mm200,0):'—'}</span><br>RSI ${i?nf(i.rsi,1):'—'} · ${i?nf(i.dist_max52,1):'—'}% da máx. 52s</div></div><svg class="chart" id="cIb"></svg></div>
+    <div class="grid">
+      ${['B3','CRIPTO'].map(k=>`<div class="card"><div class="k">${k==='B3'?'Bolsa brasileira':'Criptomoedas'}</div><div style="margin:6px 0">${modeTag(m[k]?.modo||'—')}</div><div style="font-size:15px">${(m[k]?.motivos||[]).map(esc).join('; ')}</div><div class="note" style="margin-top:6px">Volatilidade no percentil ${m[k]?.vol_pct??'—'} · 5 períodos ${pct(m[k]?.ret5)}</div></div>`).join('')}
+      <div class="card"><div class="k">Carteira simulada</div><div class="big num">${brl(D.carteira.patrimonio)}</div><div class="note">Caixa ${nf(D.carteira.exposicao.caixa_pct,1)}% · ${D.carteira.posicoes.length} posição(ões) · risco aberto ${brl(D.carteira.exposicao.risco_aberto_brl)}</div></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Ranking de oportunidades</h3><div class="note" style="margin-bottom:6px">Pontuação 0–100 (não é probabilidade). Mínimo para compra: 70 no modo agressivo, 80 no seletivo; nenhuma no defensivo.</div>${rankRows(top.slice(0,12))}</div>
+    <div><h3 style="margin-top:4px">Macro e câmbio</h3><div class="grid g4">${macro}</div></div>
+  </div>`;
+  if(i)line($('#cIb'),i.spark,{axis:true,fmt:v=>nf(v,0),t:i.spark_t,lines:[{v:i.mm200,c:'var(--ac)',t:'MM200'}]});
+}
+function ibov(){
+  const i=D.ibov,b=D.sinais.filter(s=>s.mercado==='B3').sort((a,c)=>(c.pontuacao??-1)-(a.pontuacao??-1));
+  $('#v-ibov').innerHTML=`<h1>IBOVESPA e ações da B3</h1>
+  <div class="card"><div class="k">${esc(i?.fonte)} · ${esc(i?.atraso)} · ${dt(i?.horario)} ${D.pregao_fechado?'· pregão fechado':''}</div><div class="big num">${i?nf(i.cotacao,0)+' pts':'—'} ${i?pct(i.var_dia):''}</div><svg class="chart" id="cIb2"></svg><div class="note">Máx. 52s <span class="num">${i?nf(i.max52,0):'—'}</span> · mín. 52s <span class="num">${i?nf(i.min52,0):'—'}</span> · regime ${modeTag(D.modos.B3?.modo||'—')}</div></div>
+  <h2>${b.length} ações monitoradas (liquidez, tendência, força relativa)</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ativo</th><th>Setor</th><th class="n">Cotação</th><th class="n">Dia</th><th>Tendência D / S</th><th class="n">Força rel. 60d</th><th class="n">Liquidez/dia</th><th class="n">Pontuação</th><th>Direção</th><th>90 dias</th></tr></thead><tbody>
+  ${b.map(s=>`<tr class="click" data-go="${esc(s.ativo)}"><td><b>${esc(s.ativo)}</b></td><td>${esc(s.setor)}</td><td class="n">${px(s.cotacao)}</td><td class="n">${pct(s.var_dia)}</td><td>${esc(s.tendencias?.diario||'—')} / ${esc(s.tendencias?.semanal||'—')}</td><td class="n">${s.forca_rel_60d==null?'—':pct(s.forca_rel_60d)}</td><td class="n">${s.liquidez_brl_dia?'R$ '+nf(s.liquidez_brl_dia/1e6,0)+' mi':'—'}</td><td class="n">${s.pontuacao??'—'}</td><td>${dirTag(s.direcao)}</td><td style="width:120px"><svg class="spark" style="height:32px;max-width:140px" data-s="${esc(s.ativo)}"></svg></td></tr>`).join('')}
+  </tbody></table></div><p class="note">Toque numa linha para ver o sinal completo.</p>`;
+  if(i)line($('#cIb2'),i.spark,{axis:true,fmt:v=>nf(v,0),t:i.spark_t,lines:[{v:i.mm50,c:'var(--wt)',t:'MM50'},{v:i.mm200,c:'var(--ac)',t:'MM200'}]});
+}
+function cryptoCard(s){return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b style="font-size:18px">${esc(s.ativo)}</b> <span class="note">${esc(s.nome||'')}</span></div>${dirTag(s.direcao)}</div>
+  <div class="big num">${px(s.cotacao)} <span style="font-size:14px">USDT</span></div><div class="note num">${brl(s.cotacao_brl)} · 24h ${pct(s.var_dia)} · 7d ${pct(s.var_7d)} · 30d ${pct(s.var_30d)}</div>
+  <svg class="spark" data-s="${esc(s.ativo)}" style="height:70px;margin:8px 0"></svg>
+  <div class="note">${esc(s.tendencia||'')}</div><div style="margin-top:8px" class="row" ><span class="k">Pontuação</span><div class="bar"><i style="width:${s.pontuacao||0}%"></i></div><span class="num">${s.pontuacao??'—'}</span><span class="note">${esc(s.classe||'')}</span></div>
+  <div class="note">RSI ${nf(s.indicadores?.rsi,1)} · ATR ${nf(s.indicadores?.atr_pct)}% · Liquidez ${s.liquidez_brl_dia?'R$ '+nf(s.liquidez_brl_dia/1e6,0)+' mi/dia':'—'}</div>
+  <button style="margin-top:10px" data-go="${esc(s.ativo)}">Ver sinal completo</button></div>`}
+function cripto(){
+  const c=D.sinais.filter(s=>s.grupo==='prioritarias'),m=D.macro;
+  $('#v-cripto').innerHTML=`<h1>Bitcoin, Ethereum e Solana</h1>
+  <div class="ctl"><span class="pill">Regime ${modeTag(D.modos.CRIPTO?.modo||'—')}</span><span class="pill">Dominância BTC <b class="num">${nf(m['Dominância BTC (%)']?.valor)}%</b></span><span class="pill">Capitalização total <b class="num">US$ ${nf(m['Cap. total cripto (US$ tri)']?.valor,3)} tri</b></span><span class="pill">USDT/BRL <b class="num">${nf(m['USDT/BRL']?.valor,4)}</b></span></div>
+  <div class="grid g3">${c.map(cryptoCard).join('')}</div>
+  <p class="note">Preços: Binance spot em tempo real no momento do ciclo. Funding rate, open interest, liquidações, métricas on-chain e token unlocks ainda não têm fonte gratuita confiável conectada: indicadores indisponíveis, não estimados.</p>`;
+}
+function eco(){
+  const G=[['solana','Ecossistema Solana'],['sui','Ecossistema Sui'],['ethereum','Ecossistema Ethereum'],['outros','Outros ecossistemas']],r=D.selecao_alts||{};
+  $('#v-ecossistemas').innerHTML=`<h1>Seleção dinâmica de altcoins</h1><p style="max-width:75ch">Recalculada a cada ciclo a partir das categorias da CoinGecko. Filtros: capitalização mínima, volume diário de pelo menos 2% da capitalização, pelo menos 30% da oferta em circulação, listagem spot na Binance, sem stablecoins, tokens embrulhados ou memecoins. Tokens multichain nascidos no Ethereum não contam como nativos de Solana ou Sui.</p>
+  ${G.map(([k,t])=>{const l=D.sinais.filter(s=>s.grupo===k);return `<h2>${t} <span class="note">${r[k]?r[k].avaliados+' avaliados, '+r[k].reprovados_filtros+' reprovados nos filtros':''}</span></h2>${l.length?`<div class="grid g3">${l.map(cryptoCard).join('')}</div>`:'<div class="card note">Nenhum projeto passou nos filtros neste ciclo.</div>'}`}).join('')}`;
+}
+function sinais(){
+  $('#v-sinais').innerHTML=`<h1>Sinais no formato completo</h1><div class="verd ${D.resumo.compra?'ok':''}" style="margin-bottom:14px">${D.resumo.compra?D.resumo.compra+' sinal(is) de compra. Modo Operação Assistida: nenhuma ordem é executada sem sua autorização explícita.':esc(D.veredito)}</div>
+  <div class="ctl"><select id="fM" aria-label="Mercado"><option value="">Todos os mercados</option><option value="B3">B3</option><option value="CRIPTO">Cripto</option></select><select id="fD" aria-label="Direção"><option value="">Todas as direções</option><option>COMPRA</option><option>VENDA</option><option>AGUARDAR</option></select><select id="fO" aria-label="Ordem"><option value="p">Maior pontuação</option><option value="a">Ordem alfabética</option></select></div><div id="sl"></div>`;
+  const f=()=>{const m=$('#fM').value,d=$('#fD').value,o=$('#fO').value;try{localStorage.setItem('iap-f',JSON.stringify({m,d,o}))}catch(e){}
+    let l=D.sinais.filter(s=>(!m||s.mercado===m)&&(!d||s.direcao===d));l.sort(o==='a'?(a,b)=>a.ativo.localeCompare(b.ativo):(a,b)=>(b.pontuacao??-1)-(a.pontuacao??-1));
+    $('#sl').innerHTML=l.length?l.map(sigCard).join(''):'<div class="card note">Nenhum ativo com esses filtros.</div>'};
+  try{const s=JSON.parse(localStorage.getItem('iap-f')||'{}');if(s.m)$('#fM').value=s.m;if(s.d)$('#fD').value=s.d;if(s.o)$('#fO').value=s.o}catch(e){}
+  ['#fM','#fD','#fO'].forEach(id=>$(id).addEventListener('change',f));f();
+}
+function carteira(){
+  const c=D.carteira,e=c.exposicao;
+  $('#v-carteira').innerHTML=`<h1>Carteira simulada de R$ 5.000</h1>
+  <div class="grid g4"><div class="card"><div class="k">Patrimônio</div><div class="big num">${brl(c.patrimonio)}</div><div class="note">${pct((c.patrimonio/D.capital-1)*100)} desde ${dt(c.inicio)}</div></div><div class="card"><div class="k">Caixa</div><div class="big num">${brl(c.caixa)}</div><div class="note">${nf(e.caixa_pct,1)}% (reserva mínima 20%)</div></div><div class="card"><div class="k">Exposição</div><div class="big num">${nf(e.b3_pct,1)}% / ${nf(e.cripto_pct,1)}%</div><div class="note">B3 / cripto</div></div><div class="card"><div class="k">Risco aberto</div><div class="big num">${brl(e.risco_aberto_brl)}</div><div class="note">Perda máxima se todos os stops forem atingidos</div></div></div>
+  <div class="card" style="margin-top:14px"><h3>Evolução do patrimônio</h3><svg class="chart" id="cEq"></svg></div>
+  <h2>Posições abertas</h2>${c.posicoes.length?`<div class="scroll"><table class="stack"><thead><tr><th>Ativo</th><th class="n">Qtd.</th><th class="n">Entrada</th><th class="n">Atual</th><th class="n">Stop</th><th class="n">Alvo 1</th><th class="n">Alvo 2</th><th class="n">Resultado</th><th>Aberta</th></tr></thead><tbody>${c.posicoes.map(p=>`<tr><td><b>${esc(p.ativo)}</b>${p.parcial?' <span class="note">parcial realizada</span>':''}</td><td class="n">${nf(p.qtd,p.mercado==='B3'?0:6)}</td><td class="n">${px(p.entrada)}</td><td class="n">${px(p.preco_atual)}</td><td class="n">${px(p.stop)}</td><td class="n">${px(p.alvo1)}</td><td class="n">${px(p.alvo2)}</td><td class="n">${p.pnl_aberto>=0?'<span class="up">':'<span class="dn">'}${brl(p.pnl_aberto)}</span></td><td>${dt(p.aberta)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card note">Sem posições. A simulação só abre operações quando surge um sinal de COMPRA, respeitando 1% de risco por operação, no máximo 30% do capital por ativo, 5 posições e 20% de caixa.</div>'}
+  <p class="note">Regras da simulação: no alvo 1 vende metade e move o stop para a entrada; no alvo 2 encerra; custos e slippage descontados (B3 0,15% e cripto 0,20% por lado). Ações só entram com o pregão aberto.</p>`;
+  const v=c.curva.map(x=>x.equity);if(v.length>1)line($('#cEq'),v,{axis:true,fmt:x=>'R$ '+nf(x,0),t:[dt(c.curva[0].t),dt(c.curva[c.curva.length-1].t)]});else $('#cEq').outerHTML='<p class="note">A curva aparece a partir do segundo ciclo.</p>';
+}
+function historico(){
+  const h=D.historico,p=h.desempenho||{};
+  const kp=[['Operações',p.n??0],['Taxa de acerto',p.n?nf(p.acerto,1)+'%':'—'],['Profit factor',nf(p.pf)],['Expectativa',p.n?brl(p.expect_brl)+' ('+nf(p.expect_R)+'R)':'—'],['Drawdown máximo',p.dd_max_pct!=null?nf(p.dd_max_pct)+'%':'—'],['Sharpe',p.sharpe==null?'amostra insuficiente':nf(p.sharpe)]];
+  $('#v-historico').innerHTML=`<h1>Histórico e aprendizado</h1><div class="grid g3">${kp.map(([a,b])=>`<div class="card"><div class="k">${a}</div><div class="big num">${b}</div></div>`).join('')}</div>
+  ${p.por?`<div class="grid g2" style="margin-top:14px">${['ativo','regime'].map(k=>`<div class="card"><h3>Resultado por ${k}</h3>${Object.entries(p.por[k]).map(([a,v])=>`<div class="row" style="grid-template-columns:minmax(0,1fr) 60px 110px"><span>${esc(a)}</span><span class="num">${v.n} op.</span><span class="num ${v.pnl>=0?'up':'dn'}">${brl(v.pnl)}</span></div>`).join('')}</div>`).join('')}</div>`:''}
+  <h2>Operações encerradas (simulação)</h2>${h.operacoes.length?`<div class="scroll"><table class="stack"><thead><tr><th>Ativo</th><th>Aberta</th><th>Fechada</th><th class="n">Entrada</th><th class="n">Saída</th><th>Motivo</th><th class="n">Resultado</th><th class="n">R</th><th>Regime</th></tr></thead><tbody>${h.operacoes.slice().reverse().map(t=>`<tr><td><b>${esc(t.ativo)}</b></td><td>${dt(t.aberta)}</td><td>${dt(t.fechada)}</td><td class="n">${px(t.entrada)}</td><td class="n">${px(t.saida)}</td><td>${esc(t.motivo)}</td><td class="n ${t.pnl_brl>=0?'up':'dn'}">${brl(t.pnl_brl)}</td><td class="n">${nf(t.R)}</td><td>${esc(t.regime)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card note">Nenhuma operação encerrada ainda.</div>'}
+  <h2>Sinais emitidos (registro imutável)</h2>${h.sinais.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Ativo</th><th>Direção</th><th class="n">Preço</th><th class="n">Stop</th><th class="n">Alvo 1</th><th class="n">Pontuação</th><th>Regime</th></tr></thead><tbody>${h.sinais.slice().reverse().map(s=>`<tr><td>${dt(s.emitido)}</td><td><b>${esc(s.ativo)}</b></td><td>${dirTag(s.direcao)}</td><td class="n">${px(s.cotacao)}</td><td class="n">${px(s.stop)}</td><td class="n">${px(s.alvo1)}</td><td class="n">${s.pontuacao}</td><td>${esc(s.regime)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card note">Nenhum sinal de compra ou venda emitido até agora. Ciclos com AGUARDAR não geram registro.</div>'}`;
+}
+function md(t){const L=esc(t).split('\n');let o='',ul=false;for(let l of L){l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  if(/^\s*[-*] /.test(l)){if(!ul){o+='<ul>';ul=true}o+='<li>'+l.replace(/^\s*[-*] /,'')+'</li>';continue}if(ul){o+='</ul>';ul=false}
+  if(/^### /.test(l))o+='<h3>'+l.slice(4)+'</h3>';else if(/^## /.test(l))o+='<h2>'+l.slice(3)+'</h2>';else if(/^# /.test(l))o+='<h2>'+l.slice(2)+'</h2>';else if(l.trim())o+='<p>'+l+'</p>'}return o+(ul?'</ul>':'')}
+function relatorios(){
+  const r=R.slice().reverse();if(!r.length){$('#v-relatorios').innerHTML='<h1>Relatórios IA</h1><div class="card note">Nenhum relatório gerado ainda.</div>';return}
+  const opts=r.map((x,i)=>`<option value="${i}">${dt(x.ciclo)}${x.ia?' · IA':''}</option>`).join('');
+  $('#v-relatorios').innerHTML=`<h1>Relatórios do ciclo</h1><div class="ctl"><select id="rS" aria-label="Ciclo">${opts}</select></div><div id="rB"></div>`;
+  const show=()=>{const x=r[+$('#rS').value];const sty=s=>({Confirmada:'up',Rumor:'dn'}[s]||'wt');
+    $('#rB').innerHTML=`<div class="grid g2"><div class="card md">${x.ia?'<div class="k">Análise do Claude ('+esc(x.modelo)+') com busca de notícias</div>'+md(x.ia):'<div class="k">Relatório automático (sem IA neste ciclo'+(x.erro_ia?': '+esc(x.erro_ia):'; configure a chave no GitHub para ativar')+')</div>'+md(x.automatico)}</div>
+    <div class="card"><h3>Notícias classificadas</h3>${(x.noticias||[]).length?x.noticias.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--ln)"><span class="tag ${sty(n.classificacao)}" style="color:inherit">${esc(n.classificacao)}</span> <span class="note">impacto ${esc(n.impacto)} · ${esc(n.data)} ${esc(n.horario||'')} · ${esc(n.fonte)}</span><div>${/^https:\/\//.test(n.url||'')?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a>`:esc(n.titulo)}</div><div class="note">${(n.ativos||[]).map(esc).join(', ')}</div></div>`).join(''):'<p class="note">Sem notícias neste ciclo. O módulo de notícias usa o Claude com busca na web e só funciona com a chave configurada.</p>'}</div></div>
+    ${x.ia?'<details class="sig" style="margin-top:14px"><summary>Relatório automático do mesmo ciclo</summary><div class="md" style="padding:0 16px 16px">'+md(x.automatico)+'</div></details>':''}`};
+  $('#rS').addEventListener('change',show);show();
+}
+const VIEWS=['painel','ibov','cripto','ecossistemas','sinais','carteira','historico','relatorios'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(D)sparks();scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const id=g.dataset.go;location.hash='#sinais';setTimeout(()=>{const el=document.getElementById('s-'+id);if(el){el.open=true;el.scrollIntoView({block:'start'})}},30)});
+addEventListener('hashchange',route);
+async function load(){
+  try{const [a,b]=await Promise.all([fetch('data.json',{cache:'no-store'}),fetch('reports.json',{cache:'no-store'}).catch(()=>null)]);if(!a.ok)throw new Error('HTTP '+a.status);D=await a.json();R=b&&b.ok?await b.json():[]}
+  catch(e){$('#v-painel').innerHTML='<div class="empty">Ainda não há dados publicados. O primeiro ciclo de análise cria o arquivo data.json.<br><span class="note">'+esc(e.message)+'</span></div>';$('#upd').textContent='Sem dados';route();return}
+  charts.forEach(r=>r.disconnect());charts=[];
+  $('#upd').innerHTML=`Último ciclo <b>${dt(D.gerado)}</b> (Brasília)<br>Próximos: 11h, 15h e 21h · ${D.resumo.analisados} ativos${D.erros?.length?' · '+D.erros.length+' falha(s) de dados':''}`;
+  painel();ibov();cripto();eco();sinais();carteira();historico();relatorios();route();
+}
+load();
+}
+</script>
+</body>
+</html>

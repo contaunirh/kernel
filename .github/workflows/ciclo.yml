@@ -1,0 +1,42 @@
+name: Ciclo INVEST AI PRO
+
+# 11h, 15h e 21h de Brasilia (UTC-3) = 14h, 18h e 00h UTC.
+# O GitHub pode atrasar execucoes agendadas em alguns minutos.
+on:
+  schedule:
+    - cron: "0 14 * * *"
+    - cron: "0 18 * * *"
+    - cron: "0 0 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ciclo
+  cancel-in-progress: false
+
+jobs:
+  ciclo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Analisar mercado
+        run: python engine.py
+      - name: Gerar relatorio
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python report.py
+      - name: Salvar resultado
+        run: |
+          git config user.name "invest-ai-pro-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs state
+          git diff --cached --quiet || git commit -m "Ciclo $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          git pull --rebase
+          git push
