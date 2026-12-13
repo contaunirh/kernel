@@ -1,8 +1,22 @@
 {
-  "_ajuda": "Edite este arquivo para escolher criptomoedas. 'incluir' mantém o token sempre monitorado no grupo indicado (solana, sui, ethereum ou outros). 'excluir' tira o token da seleção automática. O campo coingecko é o identificador do token no site coingecko.com (aparece no endereço da página do token).",
+  "_ajuda": "Lista de ativos personalizados. O jeito mais fácil de mudar é pela caixa 'Adicionar ou remover ativo' no painel. 'incluir' mantém criptomoedas sempre monitoradas no grupo indicado (solana, sui, ethereum ou outros). 'b3_incluir' adiciona ações da B3. 'excluir' tira ativos da análise.",
   "incluir": {
-    "sui": [{"simbolo": "DEEP", "coingecko": "deep"}],
-    "outros": [{"simbolo": "AVAX", "coingecko": "avalanche-2"}]
+    "sui": [
+      {
+        "simbolo": "DEEP",
+        "coingecko": "deep"
+      }
+    ],
+    "outros": [
+      {
+        "simbolo": "AVAX",
+        "coingecko": "avalanche-2"
+      }
+    ]
   },
-  "excluir": ["ZEC", "PUMP"]
+  "b3_incluir": [],
+  "excluir": [
+    "ZEC",
+    "PUMP"
+  ]
 }

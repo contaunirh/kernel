@@ -38,5 +38,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs state
           git diff --cached --quiet || git commit -m "Ciclo $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
-          git pull --rebase
+          git pull --rebase -X theirs
           git push

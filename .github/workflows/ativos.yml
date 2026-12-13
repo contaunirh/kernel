@@ -1,0 +1,57 @@
+name: Adicionar ou remover ativo
+
+# Disparado pela caixa "Adicionar ou remover ativo" do painel, que abre um pedido (issue)
+# com titulo comecando por [ativo]. So o dono do repositorio pode usar.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: ciclo
+  cancel-in-progress: false
+
+jobs:
+  ativo:
+    if: startsWith(github.event.issue.title, '[ativo]') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Atualizar lista de ativos
+        id: cfg
+        env:
+          TITULO: ${{ github.event.issue.title }}
+        run: python manage.py
+      - name: Analisar mercado
+        run: python engine.py
+      - name: Gerar relatorio
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python report.py
+      - name: Salvar resultado
+        run: |
+          git config user.name "invest-ai-pro-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config.json docs state
+          git diff --cached --quiet || git commit -m "Ativos: ${TITULO}"
+          git pull --rebase -X theirs
+          git push
+        env:
+          TITULO: ${{ github.event.issue.title }}
+      - name: Responder e fechar o pedido
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          [ -f resultado.md ] || echo "Não foi possível concluir o pedido. Veja os detalhes na aba Actions." > resultado.md
+          gh issue comment "$NUM" --body-file resultado.md
+          gh issue close "$NUM"

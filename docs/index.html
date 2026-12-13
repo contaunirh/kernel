@@ -62,7 +62,7 @@ td{padding:8px;border-bottom:1px solid #1b2431;vertical-align:top}
 td.n,th.n{text-align:right}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--pn2)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-select,button{font:inherit;font-size:16px;min-height:44px;background:var(--pn2);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:6px 12px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;background:var(--pn2);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:6px 12px}
 button{cursor:pointer}
 details.sig{background:var(--pn);border:1px solid var(--ln);border-radius:10px;margin-bottom:10px}
 details.sig summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;min-height:44px}
@@ -70,6 +70,7 @@ details.sig summary::-webkit-details-marker{display:none}
 .fmt{display:grid;grid-template-columns:minmax(150px,max-content) minmax(0,1fr);gap:4px 16px;padding:4px 16px 16px;font-size:15px}
 .fmt dt{color:var(--mut)}.fmt dd{margin:0}
 .note{color:var(--mut);font-size:13px}
+.addb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.addb input{width:9em;text-transform:uppercase}a.btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:8px;background:var(--ac);color:#04212a;font-weight:600;text-decoration:none}a.btn.sec{background:var(--pn2);color:var(--ink);border:1px solid var(--ln)}
 .md h2{font-size:18px;margin:18px 0 8px}.md h3{font-size:16px;margin:14px 0 6px}.md p,.md li{max-width:75ch}
 .pill{display:inline-block;font-size:13px;color:var(--mut);margin-right:10px}
 .empty{padding:40px 20px;text-align:center;color:var(--mut)}
@@ -165,9 +166,25 @@ function painel(){
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3>Ranking de oportunidades</h3><div class="note" style="margin-bottom:6px">Pontuação 0–100 (não é probabilidade). Mínimo para compra: 70 no modo agressivo, 80 no seletivo; nenhuma no defensivo.</div>${rankRows(top.slice(0,12))}</div>
     <div><h3 style="margin-top:4px">Macro e câmbio</h3><div class="grid g4">${macro}</div></div>
-  </div>`;
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Adicionar ou remover ativo</h3>
+    <div class="addb"><input id="aS" placeholder="Ex.: WEGE3" aria-label="Código do ativo" autocomplete="off" maxlength="15">
+    <select id="aG" aria-label="Onde entra"><option value="b3">Ação da B3</option><option value="solana">Cripto · Solana</option><option value="sui">Cripto · Sui</option><option value="ethereum">Cripto · Ethereum</option><option value="outros">Cripto · outros</option></select>
+    <a class="btn" id="aAdd" target="_blank" rel="noopener" href="#">Adicionar</a><a class="btn sec" id="aRem" target="_blank" rel="noopener" href="#">Remover</a></div>
+    <p class="note">Ao clicar, o GitHub abre um pedido já preenchido: é só apertar <b>Create</b> (ou Submit new issue). Em cerca de 5 minutos o ativo aparece aqui e a resposta fica no próprio pedido. Só o dono do repositório consegue fazer isso.</p>
+    <div class="note">Suas escolhas: ${cfgTxt()}</div></div>`;
+  wireAdd();
   if(i)line($('#cIb'),i.spark,{axis:true,fmt:v=>nf(v,0),t:i.spark_t,lines:[{v:i.mm200,c:'var(--ac)',t:'MM200'}]});
 }
+function cfgTxt(){const c=D.config||{},p=[];(c.b3_incluir||[]).forEach(x=>p.push(esc(x)+' (B3)'));Object.entries(c.incluir||{}).forEach(([g,l])=>l.forEach(x=>p.push(esc(x.simbolo)+' ('+esc(g)+')')));return (p.length?'incluídos '+p.join(', '):'nenhum ativo incluído')+((c.excluir||[]).length?' · excluídos '+c.excluir.map(esc).join(', '):'')}
+function repoUrl(){const h=location.hostname;if(h.endsWith('.github.io'))return 'https://github.com/'+h.split('.')[0]+'/'+(location.pathname.split('/')[1]||'');return 'https://github.com/contaunirh/kernel'}
+function wireAdd(){const S=$('#aS'),G=$('#aG'),A=$('#aAdd'),Rm=$('#aRem');
+  const body='Pedido criado pelo painel INVEST AI PRO. Não altere o título. Aperte Create (ou Submit new issue) para confirmar.';
+  const upd=()=>{const v=S.value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,'');const ok=v.length>0;
+    const u=t=>repoUrl()+'/issues/new?title='+encodeURIComponent(t)+'&body='+encodeURIComponent(body);
+    A.href=ok?u('[ativo] adicionar '+G.value+' '+v):'#';Rm.href=ok?u('[ativo] remover '+v):'#';[A,Rm].forEach(b=>b.style.opacity=ok?1:.5)};
+  [A,Rm].forEach(b=>b.addEventListener('click',e=>{if(b.getAttribute('href')==='#'){e.preventDefault();S.focus()}}));
+  S.addEventListener('input',upd);G.addEventListener('change',upd);upd()}
 function ibov(){
   const i=D.ibov,b=D.sinais.filter(s=>s.mercado==='B3').sort((a,c)=>(c.pontuacao??-1)-(a.pontuacao??-1));
   $('#v-ibov').innerHTML=`<h1>IBOVESPA e ações da B3</h1>

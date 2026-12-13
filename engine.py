@@ -50,7 +50,7 @@ def now_brt():
 def iso(dt):
     return dt.astimezone(BRT).strftime("%Y-%m-%dT%H:%M:%S-03:00")
 
-def get_json(url, tries=3, pause=2.0):
+def get_json(url, tries=4, pause=2.0):
     last = None
     for k in range(tries):
         try:
@@ -59,7 +59,10 @@ def get_json(url, tries=3, pause=2.0):
                 return json.loads(r.read().decode())
         except Exception as e:  # noqa
             last = e
-            time.sleep(pause * (k + 1))
+            if getattr(e, "code", None) == 429:   # limite de requisicoes (comum na CoinGecko gratuita)
+                time.sleep(45 * (k + 1))
+            else:
+                time.sleep(pause * (k + 1))
     raise RuntimeError(f"falha em {url.split('?')[0]}: {last}")
 
 def r2(x, n=2):
@@ -525,6 +528,15 @@ def load_config():
     cfg = load_json(os.path.join(ROOT, "config.json"), {})
     return cfg.get("incluir", {}), {x.upper() for x in cfg.get("excluir", [])}
 
+def b3_universe():
+    cfg = load_json(os.path.join(ROOT, "config.json"), {})
+    exc = {x.upper() for x in cfg.get("excluir", [])}
+    uni = {k: v for k, v in B3_UNIVERSE.items() if k not in exc}
+    for tk in cfg.get("b3_incluir", []):
+        if tk.upper() not in uni and tk.upper() not in exc:
+            uni[tk.upper()] = "Incluída por você"
+    return uni
+
 def frames_b3(tk):
     d, meta = yahoo_chart(tk + ".SA", "5y", "1d")
     h, _ = yahoo_chart(tk + ".SA", "60d", "60m")
@@ -833,8 +845,18 @@ def main():
 
     # ---- altcoins dinamicas
     alt_report = {}
+    cache_path = os.path.join(STATE, "alts_cache.json")
     try:
-        chosen, alt_report = select_alts(bset)
+        try:
+            chosen, alt_report = select_alts(bset)
+            save_json(cache_path, {"quando": ts, "chosen": chosen, "report": alt_report})
+        except Exception as e:
+            cache = load_json(cache_path, None)
+            if not cache:
+                raise
+            chosen, alt_report = cache["chosen"], cache["report"]
+            alt_report["_aviso"] = f"CoinGecko indisponível neste ciclo; seleção reaproveitada de {cache['quando'][:16].replace('T', ' ')}"
+            errors.append(f"seleção de altcoins: {e} (usada a seleção anterior)")
         for g, lst in chosen.items():
             for c, pair in lst:
                 a = c["symbol"].upper()
@@ -854,7 +876,7 @@ def main():
         errors.append(f"seleção de altcoins: {e}")
 
     # ---- acoes B3
-    for tk, setor in B3_UNIVERSE.items():
+    for tk, setor in b3_universe().items():
         try:
             fr, m = frames_b3(tk)
             last_t = datetime.fromtimestamp(m["regularMarketTime"], tz=timezone.utc)
@@ -933,7 +955,7 @@ def main():
         "resumo": {"compra": len(compra), "venda": sum(1 for s in signals if s["direcao"] == "VENDA"), "aguardar": sum(1 for s in signals if s["direcao"] == "AGUARDAR"),
                    "analisados": len(signals), "sem_dados": sum(1 for s in signals if not s.get("dados_ok"))},
         "veredito": None if compra else "NENHUMA OPERAÇÃO COM VANTAGEM SUFICIENTE NO MOMENTO. RECOMENDAÇÃO: AGUARDAR.",
-        "selecao_alts": alt_report,
+        "selecao_alts": alt_report, "config": load_json(os.path.join(ROOT, "config.json"), {}),
         "carteira": {"caixa": port["cash"], "patrimonio": r2(equity), "inicio": port.get("inicio"), "posicoes": port["positions"],
                      "curva": port["curve"][-400:], "exposicao": exposure, "eventos_ciclo": ev},
         "historico": {"sinais": read_jsonl(hist_path)[-300:], "operacoes": trades[-300:], "desempenho": performance},
